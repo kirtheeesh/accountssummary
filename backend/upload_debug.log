@@ -1,0 +1,13 @@
+Received upload request for: Full_Account_statement.xlsx
+Total rows received: 1037
+Header index found: 0
+Headers detected: date(value date), particulars, , ref no.
+/cheque no, , transaction type, debit(rs), credit(rs), balance(rs)
+Total transactions identified: 0
+Received upload request for: Full_Account_statement.xlsx
+Total rows received: 1037
+Header index found: 0
+Headers detected: date(value date), particulars, , ref no.
+/cheque no, , transaction type, debit(rs), credit(rs), balance(rs)
+Column mapping: {"date":0,"particulars":1,"chq_no":3,"withdrawal":6,"deposit":7,"balance":8}
+Total transactions identified: 0

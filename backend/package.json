@@ -1,0 +1,11 @@
+{
+  "name": "statement-analyzer-backend",
+  "version": "1.0.0",
+  "description": "PHP Backend for Statement Analyzer",
+  "main": "api.php",
+  "scripts": {
+    "start": "php -S localhost:8000"
+  },
+  "author": "",
+  "license": "ISC"
+}

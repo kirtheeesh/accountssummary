@@ -1,0 +1,273 @@
+Build a full-stack web application for “Account Statement Summary” using:
+
+- Frontend: React + TypeScript + Vite
+- Backend: Node.js + Express + TypeScript
+- Styling: clean professional dashboard UI
+- Charts: Recharts
+- Excel parsing/export: xlsx
+- State/storage: ONLY in-memory storage, NO database
+- Do NOT use MongoDB, PostgreSQL, MySQL, Prisma, Firebase, Supabase, or any database
+- Keep the code architecture ready so I can later replace in-memory storage with a database repository layer
+
+Purpose:
+This app should let a user upload an Excel account statement and automatically generate a dashboard summary, KPI cards, grouped transaction reports, editable account grouping, and downloadable Excel reports.
+
+Important requirement:
+The uploaded statement format contains these fields and these exact fields must be supported and preserved:
+
+- Date (or Value Date)
+- Particulars
+- Ref No. / Cheque No
+- Transaction Type
+- Debit (Rs)
+- Credit (Rs)
+- Balance (Rs)
+
+Example use case:
+If the same long Particular appears multiple times, like:
+“UPI/092748045096/DR/ CHAI FI/FDR /Payment f”
+and one row has debit 100 and another row later has debit 100,
+the system should group them and show:
+- this Particular total debit = 200
+- total credit if any
+- transaction count
+- latest transaction date
+- report card entry
+
+Also, after clicking “Generate Report”, I want to be able to rename the grouped Particular label to a shorter custom name because some names are too long.
+Example:
+- original particular: UPI/092748045096/DR/ CHAI FI/FDR /Payment f
+- custom display name: Chai Shop
+
+Main requirements:
+
+1. File Upload
+- Upload Excel file (.xlsx, .xls)
+- Parse the first sheet
+- Preview imported rows in a table
+- Validate required columns
+- Show friendly error if columns are missing
+- Normalize column names because uploaded files may contain slight variations like:
+  - Date / Value Date
+  - Ref No. / Cheque No / Ref No / Cheque No
+  - Debit / Debit(Rs)
+  - Credit / Credit(Rs)
+  - Balance / Balance(Rs)
+
+2. Data Model
+Create TypeScript interfaces for:
+- RawTransaction
+- NormalizedTransaction
+- GroupedParticularSummary
+- AccountBucket
+- ReportSummary
+
+Use in-memory storage only:
+- store uploaded statements in memory
+- store renamed particulars in memory
+- store “bucket/account mappings” in memory
+- store generated reports in memory during runtime only
+
+Structure the backend so repositories can later be swapped to a real database.
+
+3. Dashboard
+After upload, show a modern dashboard with:
+
+KPI cards:
+- Total Transactions
+- Total Debit
+- Total Credit
+- Net Flow
+- Opening Balance
+- Closing Balance
+- Unique Particulars
+- My Account Total
+- Other Accounts Total
+
+Charts:
+- Debit vs Credit overview
+- Top debit particulars
+- Top credit particulars
+- Daily transaction trend
+- Account bucket distribution
+
+4. Grouping / Summary Logic
+Group by normalized Particular.
+Normalization rules:
+- trim spaces
+- collapse repeated spaces
+- support case-insensitive grouping
+- keep original value too
+- optional smart cleanup to remove useless duplicate separators
+
+For each grouped Particular calculate:
+- Display Name
+- Original Particular
+- Total Debit
+- Total Credit
+- Net Amount
+- Transaction Count
+- First Date
+- Last Date
+- Latest Balance
+- Related rows
+
+If same particular appears many times, totals must accumulate correctly.
+
+5. Editable Display Name
+After report generation, user can edit the grouped card name.
+Example:
+- long bank statement particular can be renamed to “Harsha Account”, “Tea Shop”, “Personal UPI”, etc.
+
+Requirements:
+- inline edit on card/table row
+- save edited display name in memory
+- UI should always show custom name if available
+- original particular should still be visible in tooltip / details drawer / expandable row
+
+6. Account Buckets
+Add a feature to classify grouped particulars into buckets:
+- My Account
+- Other Account
+- Unassigned
+- plus custom buckets created by user
+
+Examples:
+- user selects one or more grouped particulars
+- clicks “Add to My Account”
+- then those transactions appear under My Account summary
+- user can also create a new custom bucket and assign selected particulars to it
+
+For each bucket show:
+- Total Debit
+- Total Credit
+- Net Amount
+- Number of Particular Groups
+- Number of Transactions
+
+Need UI actions:
+- Assign selected groups to My Account
+- Assign selected groups to Other Account
+- Create New Bucket
+- Move between buckets
+- Remove from bucket / set as Unassigned
+
+7. Reports
+Generate a complete report view with:
+- overall summary
+- debit summary
+- credit summary
+- grouped particulars table
+- bucket/account summary
+- top transactions
+- anomalies / useful insights
+
+Add smart insights such as:
+- highest debit particular
+- highest credit particular
+- most frequent transaction source
+- days with highest debit
+- days with highest credit
+- repeated UPI patterns
+- unassigned items count
+
+8. Export
+Allow report download as Excel.
+The exported workbook should contain multiple sheets:
+- Raw Data
+- Normalized Data
+- Grouped Summary
+- Bucket Summary
+- Insights
+
+Also add CSV export for grouped summary.
+
+9. UI/UX
+Build a clean finance dashboard.
+Suggested layout:
+- top header
+- upload panel
+- KPI cards row
+- charts section
+- grouped particulars table
+- right-side drawer or modal for rename + bucket assignment
+- report section with export actions
+
+Use:
+- responsive layout
+- loading states
+- empty states
+- error alerts
+- sticky filters
+- search by Particular
+- filter by debit/credit/transaction type/date range/bucket
+- sortable table columns
+- pagination if needed
+
+10. Backend API
+Create Express APIs such as:
+- POST /api/upload-statement
+- GET /api/statement/:id
+- GET /api/statement/:id/dashboard
+- POST /api/statement/:id/report
+- PATCH /api/statement/:id/particular-display-name
+- PATCH /api/statement/:id/particular-bucket
+- POST /api/statement/:id/buckets
+- GET /api/statement/:id/export/excel
+- GET /api/statement/:id/export/csv
+
+Use in-memory Maps for storage.
+
+11. Code Quality
+- Use strict TypeScript
+- Separate modules: routes, services, repositories, utils, types
+- Add reusable parser and summarizer services
+- Use repository pattern so database can be added later
+- Write clean and readable code
+- Add sample mock data support
+- Add clear comments only where necessary
+
+12. Business Logic Details
+Important:
+- Debit and Credit may be empty strings in Excel, handle safely as 0
+- Balance may contain commas or formatting, normalize numeric values
+- Dates may come in Excel serial/date string format, normalize properly
+- Some rows may have only debit or only credit
+- Net Amount = Credit - Debit
+- Opening Balance = first available balance
+- Closing Balance = last available balance
+
+13. Smart Features
+Please include:
+- auto-suggest short names for long Particulars
+- detect very long Particular labels and show ellipsis in card UI
+- click to expand and see full original particular
+- multi-select grouped rows for bucket assignment
+- highlight uncategorized high-value entries
+- allow reset of custom display name back to original
+- show transaction drill-down modal for each grouped particular
+
+14. Future-ready architecture
+Very important:
+Do not use database now.
+But design the backend so later I can easily plug in:
+- PostgreSQL / MongoDB / MySQL
+by replacing in-memory repositories.
+
+15. Deliverables
+Generate the entire working Replit project with:
+- frontend and backend
+- proper folder structure
+- package.json files
+- run instructions in README
+- sample seed data support
+- polished UI
+- no database
+- all storage in memory only
+
+Bonus ideas:
+- add “My Account vs Other Account” comparison cards
+- add “Top 10 debit groups” and “Top 10 credit groups”
+- add monthly summary if dates are available
+- add suspicious repeated transaction detector
+- add downloadable Excel report with formatting
